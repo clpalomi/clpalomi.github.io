@@ -10,7 +10,11 @@ import shutil
 
 
 ROOT = Path(__file__).resolve().parents[1]
-LANGUAGES = {"en": "English", "es": "Español"}
+LANGUAGE_SWITCH = {"en": "Show original", "es": "Versión en castellano"}
+MONTHS = {
+    "en": "January February March April May June July August September October November December".split(),
+    "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(),
+}
 EXISTING_POSTS = (
     ("speech-graphs", "Speech graphs and referentiality", "2026-06-09"),
     ("lexical-meaning", "Lexical meaning is lower dimensional in psychosis", "2026-05-23"),
@@ -44,7 +48,7 @@ def read_posts():
             raise ValueError(f"{folder.name}: invalid publication date") from error
 
         translations = {}
-        for language in LANGUAGES:
+        for language in LANGUAGE_SWITCH:
             path = folder / f"{language}.txt"
             if path.is_file():
                 title, _, body = path.read_text(encoding="utf-8-sig").strip().partition("\n")
@@ -66,8 +70,16 @@ def primary_language(post):
     return next(iter(post.translations))
 
 
-def date_html(post):
-    return f'<time datetime="{post.date.isoformat()}">{post.date.isoformat()}</time>'
+def date_html(published, language):
+    month = MONTHS[language][published.month - 1]
+    if language == "es":
+        label = f"{published.day} de {month} de {published.year}"
+    else:
+        label = f"{month} {published.day}, {published.year}"
+    return f"""<span class="meta-date">
+              <svg class="clock-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7v5l3 2"></path></svg>
+              <time datetime="{published.isoformat()}">{label}</time>
+            </span>"""
 
 
 def article_page(post, language, recent):
@@ -76,11 +88,14 @@ def article_page(post, language, recent):
     spanish = language == "es"
     home_label = "Página principal" if spanish else "Main page"
     recent_label = "Entradas recientes" if spanish else "Recent posts"
-    alternatives = [
-        f'<a href="{post_url(post, other)}" hreflang="{other}" lang="{other}">{LANGUAGES[other]}</a>'
-        for other in post.translations if other != language
-    ]
-    switch = f'<p class="post-languages">{"".join(alternatives)}</p>' if alternatives else ""
+    current_label = "Entrada actual" if spanish else "Current post"
+    other = "en" if spanish else "es"
+    switch = ""
+    if other in post.translations:
+        switch = (
+            f'<a class="lang-toggle" href="{post_url(post, other)}"'
+            f' hreflang="{other}" lang="{other}">{LANGUAGE_SWITCH[other]}</a>'
+        )
     body = "\n".join(f"<p>{escape(paragraph)}</p>" for paragraph in translation.paragraphs)
     return f"""<!DOCTYPE html>
 <html lang="{language}">
@@ -89,7 +104,9 @@ def article_page(post, language, recent):
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{title} — Claudio Palominos</title>
   <link rel="icon" href="../assets/img/favicon.ico">
-  <link rel="stylesheet" href="blog.css">
+  <link href="https://fonts.googleapis.com/css?family=Saira+Extra+Condensed:600,700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css?family=Muli:400,400i,700,800&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="post.css">
 </head>
 <body>
   <aside class="sidebar">
@@ -98,6 +115,7 @@ def article_page(post, language, recent):
     <nav class="navlinks">
       <a href="../">{home_label}</a>
       <a href="./">Blog</a>
+      <a href="{post_url(post, language)}" aria-current="true">{current_label}</a>
     </nav>
     <section class="latest-posts" aria-labelledby="latest-posts-title">
       <h2 id="latest-posts-title">{recent_label}</h2>
@@ -108,10 +126,12 @@ def article_page(post, language, recent):
   </aside>
   <main class="layout">
     <article class="content">
-      <h1 class="page-title">{title}</h1>
-      <p class="post-meta">{date_html(post)}</p>
-      {switch}
-      <div class="post-body">
+      <header class="post-header">
+        <h1 class="post-title">{title}</h1>
+        <p class="post-meta">{date_html(post.date, language)}</p>
+        {switch}
+      </header>
+      <div class="blog-body">
 {body}
       </div>
     </article>
@@ -132,7 +152,7 @@ def post_card(post):
     label = "Seguir leyendo" if language == "es" else "Continue reading"
     return f"""        <article class="post-card" lang="{language}">
           <h3 class="post-title"><a href="{url}">{title}</a></h3>
-          <p class="post-meta">{date_html(post)}</p>
+          <p class="post-meta">{date_html(post.date, language)}</p>
           <p class="post-excerpt">{escape(excerpt)}</p>
           <a class="continue-reading" href="{url}" aria-label="{label} · {title}">{label} <span aria-hidden="true">→</span></a>
         </article>"""

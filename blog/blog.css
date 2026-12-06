@@ -12,6 +12,3 @@
 .post-meta{display:flex;flex-wrap:wrap;align-items:center;gap:8px 12px;color:var(--muted);font-size:.92rem;margin:0 0 12px}.meta-date{display:inline-flex;align-items:center;gap:6px}.clock-icon{width:1em;height:1em;stroke:currentColor;stroke-width:1.8;fill:none;stroke-linecap:round;stroke-linejoin:round;flex:none}.category-tag{display:inline-flex;align-items:center;border:1px solid var(--border);border-radius:999px;color:var(--muted);font-size:.78rem;letter-spacing:.04em;line-height:1;padding:5px 9px;text-decoration:none;text-transform:uppercase}.category-tag:hover,.category-tag:focus-visible{border-color:var(--primary);color:var(--primary)}
 .post-excerpt{color:var(--text);margin:0 0 14px}.continue-reading{display:inline-flex;align-items:center;gap:6px;color:var(--primary);font-size:.86rem;font-weight:800;letter-spacing:.05em;text-decoration:none;text-transform:uppercase}.continue-reading:hover,.continue-reading:focus-visible{text-decoration:underline;text-underline-offset:.22em}
 @media (max-width:680px){.content{padding-top:34px}.post-list{gap:26px}.latest-posts{margin-top:22px}}
-
-.post-languages{display:flex;flex-wrap:wrap;gap:12px;margin:0 0 24px}
-.post-body p{margin:0 0 1.15em}
