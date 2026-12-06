@@ -19,29 +19,20 @@
       <a href="/blog/">Blog</a>
       <a href="/blog/lexical-meaning.html" aria-current="true">Current post</a>
     </nav>
-    <section class="latest-posts" aria-labelledby="latest-posts-title">
-      <h2 id="latest-posts-title">Recent posts</h2>
-      <ol>
-        <!-- recent-posts:start -->
-        <li><a href="/blog/speech-graphs.html">Speech graphs and referentiality</a></li>
-        <li><a href="/blog/lexical-meaning.html">Lexical meaning is lower dimensional in psychosis</a></li>
-        <!-- recent-posts:end -->
-      </ol>
-    </section>
   </aside>
 
   <main class="layout">
     <article class="content">
       <header class="post-header">
         <h2 class="post-title">Lexical meaning is lower dimensional in psychosis</h2>
-        <p class="post-meta">
+        <div class="post-meta">
           <span class="meta-date">
             <svg class="clock-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8"></circle><path d="M12 7v5l3 2"></path></svg>
             <time datetime="2026-05-23">May 23, 2026</time>
           </span>
           <span class="category-tag">Research</span>
-        </p>
-        <button class="lang-toggle" id="translationToggle" type="button" aria-pressed="false">Versión en castellano</button>
+          <button class="lang-toggle" id="translationToggle" type="button" aria-pressed="false">Read in Spanish</button>
+        </div>
       </header>
 
 <section class="entry-version" lang="en" data-lang="en">
@@ -259,6 +250,15 @@
 
     </article>
   </main>
+  <section class="latest-posts" aria-labelledby="latest-posts-title">
+    <h2 id="latest-posts-title">Recent posts</h2>
+    <ol>
+        <!-- recent-posts:start -->
+        <li><a href="/blog/speech-graphs.html">Speech graphs and referentiality</a></li>
+        <li><a href="/blog/lexical-meaning.html">Lexical meaning is lower dimensional in psychosis</a></li>
+        <!-- recent-posts:end -->
+    </ol>
+  </section>
 
   <script>
     const toggleButton = document.getElementById('translationToggle');
@@ -271,14 +271,16 @@
       if (isSpanishVisible) {
         spanishVersion.setAttribute('hidden', '');
         englishVersion.removeAttribute('hidden');
-        toggleButton.textContent = 'Versión en castellano';
+        toggleButton.textContent = 'Read in Spanish';
+        toggleButton.lang = 'en';
         toggleButton.setAttribute('aria-pressed', 'false');
         return;
       }
 
       englishVersion.setAttribute('hidden', '');
       spanishVersion.removeAttribute('hidden');
-      toggleButton.textContent = 'Show original';
+      toggleButton.textContent = 'Leer en inglés';
+      toggleButton.lang = 'es';
       toggleButton.setAttribute('aria-pressed', 'true');
     });
   </script>

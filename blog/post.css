@@ -20,15 +20,22 @@ body{
   line-height:1.75;
 }
 
-.layout{ min-height:100vh; }
 .sidebar{
   background:var(--sidebar-bg);
   border-right:1px solid var(--border);
   padding:28px 22px;
 }
 @media (min-width: 992px){
-  .layout{ padding-left:var(--sidebar-w); }
-  .sidebar{ position:fixed; inset:0 auto 0 0; width:var(--sidebar-w); overflow-y:auto; }
+  body{
+    min-height:100vh;
+    display:grid;
+    grid-template-columns:var(--sidebar-w) minmax(0, 1fr);
+    grid-template-rows:auto 1fr;
+    grid-template-areas:"sidebar main" "recent main";
+  }
+  .sidebar{ grid-area:sidebar; padding-bottom:0; }
+  .layout{ grid-area:main; }
+  .latest-posts{ grid-area:recent; }
 }
 
 .name{
@@ -61,7 +68,21 @@ body{
 }
 
 
-.latest-posts{ margin-top:30px; border-top:1px solid var(--border); padding-top:18px; }
+.latest-posts{
+  margin:0 auto 36px;
+  max-width:var(--content-w);
+  padding:0 28px;
+}
+.latest-posts h2{ border-top:1px solid var(--border); padding-top:18px; }
+@media (min-width: 992px){
+  .latest-posts{
+    width:100%;
+    margin:0;
+    padding:24px 22px;
+    background:var(--sidebar-bg);
+    border-right:1px solid var(--border);
+  }
+}
 .latest-posts h2{ margin:0 0 10px; color:var(--muted); font-size:.78rem; font-weight:800; letter-spacing:.08em; text-transform:uppercase; }
 .latest-posts ol{ list-style:none; margin:0; padding:0; display:grid; gap:9px; }
 .latest-posts a{ color:var(--text); font-size:.92rem; line-height:1.35; text-decoration:none; }
@@ -74,12 +95,11 @@ body{
 .category-tag:hover,
 .category-tag:focus-visible{ border-color:var(--primary); color:var(--primary); }
 
-.content{ max-width:var(--content-w); margin:0 auto; padding:46px 28px 70px; }
+.content{ max-width:var(--content-w); margin:0 auto; padding:46px 28px 36px; }
 .post-header{ border-bottom:1px solid var(--border); margin-bottom:22px; padding-bottom:16px; }
 .post-title{ margin:0; font-size:clamp(2rem, 4vw, 2.7rem); line-height:1.15; letter-spacing:-.02em; }
 
 .lang-toggle{
-  margin-top:14px;
   display:inline-flex;
   align-items:center;
   gap:8px;
@@ -106,10 +126,11 @@ body{
 
 .entry-version[hidden]{ display:none; }
 
+.blog-body, .note{ max-width:68ch; }
 .blog-body p{ margin:0 0 1.1rem; }
 .blog-body a,
 .note a{
-  color:inherit;
+  color:var(--primary);
   text-decoration-line:underline;
   text-decoration-color:var(--link-underline);
   text-underline-offset:.18em;

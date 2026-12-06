@@ -10,7 +10,7 @@ import shutil
 
 
 ROOT = Path(__file__).resolve().parents[1]
-LANGUAGE_SWITCH = {"en": "Show original", "es": "Versión en castellano"}
+LANGUAGE_SWITCH = {"en": "Leer en inglés", "es": "Read in Spanish"}
 MONTHS = {
     "en": "January February March April May June July August September October November December".split(),
     "es": "enero febrero marzo abril mayo junio julio agosto septiembre octubre noviembre diciembre".split(),
@@ -94,7 +94,7 @@ def article_page(post, language, recent):
     if other in post.translations:
         switch = (
             f'<a class="lang-toggle" href="{post_url(post, other)}"'
-            f' hreflang="{other}" lang="{other}">{LANGUAGE_SWITCH[other]}</a>'
+            f' hreflang="{other}" lang="{language}">{LANGUAGE_SWITCH[other]}</a>'
         )
     body = "\n".join(f"<p>{escape(paragraph)}</p>" for paragraph in translation.paragraphs)
     return f"""<!DOCTYPE html>
@@ -117,25 +117,27 @@ def article_page(post, language, recent):
       <a href="./">Blog</a>
       <a href="{post_url(post, language)}" aria-current="true">{current_label}</a>
     </nav>
-    <section class="latest-posts" aria-labelledby="latest-posts-title">
-      <h2 id="latest-posts-title">{recent_label}</h2>
-      <ol>
-{recent}
-      </ol>
-    </section>
   </aside>
   <main class="layout">
     <article class="content">
       <header class="post-header">
         <h1 class="post-title">{title}</h1>
-        <p class="post-meta">{date_html(post.date, language)}</p>
-        {switch}
+        <div class="post-meta">
+          {date_html(post.date, language)}
+          {switch}
+        </div>
       </header>
       <div class="blog-body">
 {body}
       </div>
     </article>
   </main>
+  <section class="latest-posts" aria-labelledby="latest-posts-title">
+    <h2 id="latest-posts-title">{recent_label}</h2>
+    <ol>
+{recent}
+    </ol>
+  </section>
 </body>
 </html>
 """
@@ -149,12 +151,10 @@ def post_card(post):
     excerpt = " ".join(translation.paragraphs[0].split())
     if len(excerpt) > 200:
         excerpt = excerpt[:200].rsplit(" ", 1)[0] + "…"
-    label = "Seguir leyendo" if language == "es" else "Continue reading"
     return f"""        <article class="post-card" lang="{language}">
           <h3 class="post-title"><a href="{url}">{title}</a></h3>
           <p class="post-meta">{date_html(post.date, language)}</p>
           <p class="post-excerpt">{escape(excerpt)}</p>
-          <a class="continue-reading" href="{url}" aria-label="{label} · {title}">{label} <span aria-hidden="true">→</span></a>
         </article>"""
 
 
@@ -187,12 +187,14 @@ def build_site(output):
         for url, title, language, _ in links[:10]
     )
     for page in blog.glob("*.html"):
-        source = replace_section(page.read_text(encoding="utf-8"), "recent-posts", recent)
+        source = page.read_text(encoding="utf-8")
         if page.name == "index.html":
             existing_cards = re.findall(r'        <article class="post-card">.*?</article>', source, re.S)
             cards = existing_cards + [post_card(post) for post in posts]
             cards.sort(key=lambda card: re.search(r'datetime="([^"]+)"', card)[1], reverse=True)
             source = replace_section(source, "post-cards", "\n\n".join(cards))
+        else:
+            source = replace_section(source, "recent-posts", recent)
         page.write_text(source, encoding="utf-8")
     for post in posts:
         for language in post.translations:
